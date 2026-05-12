@@ -49,7 +49,12 @@ const UserSchema=new Schema({
     following: [{
         type: Types.ObjectId,
         ref: "User"
-    }]
+    }],
+
+    postCount: {
+        type: Number,
+        default: 0
+    }
 },{
     timestamps:true,
     versionkey:false

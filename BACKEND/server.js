@@ -4,7 +4,7 @@ import {commonApp} from "./APIs/commonApi.js"
 import  cookieParser from 'cookie-parser'
 import { postApp } from "./APIs/postApi.js"
 import { likeApp } from "./APIs/likeApi.js"
-import {likeApp} from "./APIs/likeApi.js"
+import cors from 'cors'
 
 const app=exp()
 async function  connectDB(){
@@ -22,7 +22,10 @@ connectDB()
 
 app.use(exp.json())
 app.use(cookieParser())
+app.use(cors({
+    origin: 'http://localhost:5174',
+    credentials: true
+}))
 app.use("/auth",commonApp)
 app.use("/posts",postApp)
-app.use("/likes",likeApp)
 app.use("/likes",likeApp)
