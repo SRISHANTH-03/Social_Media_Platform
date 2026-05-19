@@ -20,14 +20,14 @@ const Search = () => {
 
   // Load interest-based posts on mount using user's own interests
   useEffect(() => {
-    fetchInterestPosts(currentUser?.interests || [])
+    fetchInterestPosts([])
   }, [])
-
   const fetchInterestPosts = async (interests) => {
     setLoadingPosts(true)
     try {
       const q = interests.length > 0 ? `?interests=${interests.join(',')}` : ''
-      const res = await fetch(`${API_URL}/posts/by-interests${q}`, { credentials: 'include' })
+    const res = await fetch(`${API_URL}/posts/by-interests${q}`, { credentials: 'include' })
+    console.log('interests fetch:', `${API_URL}/posts/by-interests${q}`)
       if (res.ok) {
         const data = await res.json()
         setPosts(data.posts || [])
