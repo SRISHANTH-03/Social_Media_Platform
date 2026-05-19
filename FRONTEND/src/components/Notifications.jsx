@@ -35,12 +35,14 @@ const Notifications = () => {
   // Fetch on mount
   useEffect(() => {
     fetchNotifications()
+    const interval = setInterval(fetchNotifications, 30000)
+    return () => clearInterval(interval)
   }, [])
 
   const fetchNotifications = async () => {
     setLoading(true)
     try {
-      const res = await fetch('${API_URL}/notification', {
+      const res = await fetch(`${API_URL}/notification`, {
         credentials: 'include',
       })
       if (res.ok) {
@@ -67,7 +69,7 @@ const Notifications = () => {
 
   const clearAll = async () => {
     try {
-      await fetch('${API_URL}/notification', {
+      await fetch(`${API_URL}/notification`, {
         method: 'DELETE', credentials: 'include',
       })
       setNotifications([])

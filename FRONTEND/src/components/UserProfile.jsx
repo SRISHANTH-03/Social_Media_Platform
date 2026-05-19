@@ -5,6 +5,75 @@ import { API_URL } from '../../config.js'
 import { pageBackground, pageWrapper, cardClass, headingClass, bodyText, secondaryBtn } from '../styles/common'
 
 
+const LikeCommentBar = ({ post, currentUser, apiUrl }) => {
+  const [liked, setLiked] = useState(
+    post.likes?.some(id => (id?._id || id)?.toString() === currentUser?._id?.toString())
+  )
+  const [likesCount, setLikesCount] = useState(post.likesCount || 0)
+  const [comments, setComments] = useState(post.comments || [])
+  const [commentText, setCommentText] = useState('')
+  const [showComments, setShowComments] = useState(false)
+  const [loadingLike, setLoadingLike] = useState(false)
+  const [loadingComment, setLoadingComment] = useState(false)
+
+  const handleLike = async () => {
+    if (loadingLike) return
+    setLoadingLike(true)
+    try {
+      const res = await fetch(`${apiUrl}/likes/${post._id}`, { method: 'PUT', credentials: 'include' })
+      if (res.ok) { const d = await res.json(); setLikesCount(d.likesCount); setLiked(p => !p) }
+    } catch (err) { console.error(err) }
+    finally { setLoadingLike(false) }
+  }
+
+  const handleComment = async () => {
+    if (!commentText.trim() || loadingComment) return
+    setLoadingComment(true)
+    try {
+      const res = await fetch(`${apiUrl}/posts/${post._id}`, {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ comment: commentText }),
+      })
+      if (res.ok) {
+        setComments(p => [...p, { _id: Date.now(), comment: commentText, user: { username: currentUser?.username } }])
+        setCommentText('')
+      }
+    } catch (err) { console.error(err) }
+    finally { setLoadingComment(false) }
+  }
+
+  return (
+    <div className="mt-3">
+      <div className="flex items-center gap-4 text-sm text-gray-500">
+        <button onClick={handleLike} disabled={loadingLike}
+          className={`flex items-center gap-1 transition hover:text-blue-600 ${liked ? 'text-blue-600 font-semibold' : ''}`}>
+          {liked ? '❤️' : '🤍'} {likesCount}
+        </button>
+        <button onClick={() => setShowComments(p => !p)} className="flex items-center gap-1 hover:text-blue-600">
+          💬 {comments.length}
+        </button>
+      </div>
+      {showComments && (
+        <div className="mt-3 pl-2 border-l-2 border-gray-200">
+          {comments.map(c => (
+            <div key={c._id} className="text-xs text-gray-600 mb-1">
+              <span className="font-semibold">{c.user?.username}: </span>{c.comment}
+            </div>
+          ))}
+          <div className="flex gap-2 mt-2">
+            <input value={commentText} onChange={e => setCommentText(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && handleComment()}
+              placeholder="Add a comment..."
+              className="flex-1 border border-gray-300 rounded-full px-3 py-1 text-xs outline-none focus:border-blue-400" />
+            <button onClick={handleComment} disabled={loadingComment} className="text-blue-600 text-xs font-semibold">Post</button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 const FollowButton = ({ targetId, setUser, currentUser }) => {
   const [following, setFollowing] = useState(false)
 
@@ -185,6 +254,11 @@ function UserProfile() {
                 <div className="flex flex-col gap-2">
                <button onClick={() => setShowEditModal(true)} className="bg-black text-white text-sm px-5 py-2 rounded-full hover:bg-gray-800 transition">Edit Profile</button>
                <button onClick={handleLogout} className={secondaryBtn}>Logout</button>
+               <button onClick={async () => {
+                 if (!window.confirm('Delete your account? This cannot be undone.')) return
+                const res = await fetch(`${API_URL}/auth/delete`, { method: 'PATCH', credentials: 'include' })
+                 if (res.ok) { await logout(); window.location.href = '/' }
+               }} className="border border-red-400 text-red-500 text-sm px-5 py-2 rounded-full hover:bg-red-50 transition">Delete Account</button>
              </div>
             ) : (
               <FollowButton targetId={userId} setUser={setUser} currentUser={currentUser} /> 
@@ -221,15 +295,19 @@ function UserProfile() {
                       <div className="flex items-center gap-2 mb-2">
                         <span className="font-semibold">{user.username}</span>
                         <span className="text-gray-500 text-sm">{new Date(post.createdAt).toLocaleDateString()}</span>
+                        {isOwnProfile && (
+                          <button onClick={async () => {
+                            if (!window.confirm('Delete this post?')) return
+                            const res = await fetch(`${API_URL}/posts/${post._id}`, { method: 'DELETE', credentials: 'include' })
+                            if (res.ok) setPosts(p => p.filter(x => x._id !== post._id))
+                          }} className="ml-auto text-red-400 hover:text-red-600 text-xs">🗑 Delete</button>
+                        )}
                       </div>
                       <p className={bodyText}>{post.content}</p>
                       {post.postImageUrl && (
                         <img src={post.postImageUrl} alt="Post" className="mt-4 rounded-lg max-w-full h-auto" />
                       )}
-                      <div className="flex items-center gap-4 mt-4 text-sm text-gray-500">
-                        <span>❤️ {post.likesCount}</span>
-                        <span>💬 {post.commentsCount}</span>
-                      </div>
+                      <LikeCommentBar post={post} currentUser={currentUser} apiUrl={API_URL} />
                     </div>
                   </div>
                 </div>
