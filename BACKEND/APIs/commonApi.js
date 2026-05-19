@@ -41,17 +41,16 @@ commonApp.post("/login",async(req,res)=>{
             email:email,
             firstName:user.firstname,
             lastName:user.lastname,
-            // profileURL
         },
         "hufhigjfigjiof",
-        {expiresIn:"2h"}
-
+        {expiresIn:"7d"}
     )
 
     res.cookie("token",signtoken,{
         httpOnly:true,
         sameSite:"none",
-        secure:true
+        secure:true,
+        maxAge: 7 * 24 * 60 * 60 * 1000
     })
     const userObj=user.toObject()
     delete userObj.password
