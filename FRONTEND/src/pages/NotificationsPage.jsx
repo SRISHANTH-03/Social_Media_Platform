@@ -7,14 +7,14 @@ const NotificationsPage = () => {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch('${API_URL}/notification', { credentials: 'include' })
+    fetch(`${API_URL}/notification`, { credentials: 'include' })
       .then(r => r.json())
       .then(d => setNotifications(d.notifications || []))
       .finally(() => setLoading(false))
   }, [])
 
   const clearAll = async () => {
-    await fetch('${API_URL}/notification', { method: 'DELETE', credentials: 'include' })
+    await fetch(`${API_URL}/notification`, { method: 'DELETE', credentials: 'include' })
     setNotifications([])
   }
 
