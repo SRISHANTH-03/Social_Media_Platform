@@ -139,7 +139,6 @@ useEffect(() => {
 }
 
 
-import { themes, applyTheme } from '../styles/themes'
 
 const MobileThemeButton = () => {
   const [open, setOpen] = useState(false)
