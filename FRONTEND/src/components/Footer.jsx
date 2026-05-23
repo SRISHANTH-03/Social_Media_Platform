@@ -3,10 +3,10 @@ import { NavLink } from 'react-router-dom'
 import { useAuth } from '../store/authStore'
 
 const teamMembers = [
+  { roll: '24EG107C09', name: 'Danthuri Sai Harshith' }
   { roll: '24EG107B65', name: 'Vanka Sai Surya Prabhath' },
   { roll: '24EG107D29', name: 'Jakkidi Kruthika Reddy' },
   { roll: '24EG107H13', name: 'Shaik Mohiddin Kashim' },
-  { roll: '24EG107C09', name: 'Danthuri Sai Harshith' },
   { roll: '24EG107D46', name: 'Pagidimarry Srishanth' },
 ]
 
