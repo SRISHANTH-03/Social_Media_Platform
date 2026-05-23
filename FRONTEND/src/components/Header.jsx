@@ -26,15 +26,12 @@ const Header = () => {
 
   return (
     <nav className={navbarClass}>
-      
+      <div className={navContainerClass}>
 
         {/* Logo */}
-        <div style={{textAlign:'center', marginBottom:24}}>
-              <div style={{
-                fontWeight:900, fontSize:32,
-                color:'var(--cur-accent, #0066cc)',
-                letterSpacing:-1, marginBottom:8
-              }}>Socify</div>
+        <NavLink to="/" className={navBrandClass}>
+          Socify
+        </NavLink>
 
         {/* Nav Links */}
         <div className={navLinksClass}>
