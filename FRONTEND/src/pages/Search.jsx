@@ -2,9 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../store/authStore'
 import Sidebar from '../components/Sidebar'
-import { cardClass, bodyText } from '../styles/common'
 import { API_URL } from '../../config.js'
-// use API_URL instead of import.meta.env.VITE_API_URL
 
 const INTERESTS = ['Music','Tech','Sports','Art','Gaming','Food','Travel','Fashion','Finance','Health']
 
@@ -18,19 +16,21 @@ const Search = () => {
   const { currentUser } = useAuth()
   const navigate = useNavigate()
 
-  // Load interest-based posts on mount using user's own interests
   useEffect(() => {
     const userInterests = currentUser?.interests || []
-    fetchInterestPosts(userInterests)
-    if (userInterests.length > 0) setActiveInterest(userInterests[0])
-  }, [currentUser])
+    if (userInterests.length > 0) {
+      setActiveInterest(userInterests[0])
+      fetchInterestPosts(userInterests)
+    } else {
+      fetchInterestPosts([])
+    }
+  }, [currentUser?._id])
 
   const fetchInterestPosts = async (interests) => {
     setLoadingPosts(true)
     try {
       const q = interests.length > 0 ? `?interests=${interests.join(',')}` : ''
-    const res = await fetch(`${API_URL}/posts/by-interests${q}`, { credentials: 'include' })
-    console.log('interests fetch:', `${API_URL}/posts/by-interests${q}`)
+      const res = await fetch(`${API_URL}/posts/by-interests${q}`, { credentials: 'include' })
       if (res.ok) {
         const data = await res.json()
         setPosts(data.posts || [])
@@ -54,34 +54,46 @@ const Search = () => {
 
   const handleInterestFilter = (interest) => {
     setActiveInterest(interest)
-    if (interest === 'All') {
-      fetchInterestPosts(currentUser?.interests || [])
-    } else {
-      fetchInterestPosts([interest])
-    }
+    fetchInterestPosts(interest === 'All' ? [] : [interest])
+  }
+
+  const handleLike = async (postId) => {
+    try {
+      const res = await fetch(`${API_URL}/likes/${postId}`, { method:'PUT', credentials:'include' })
+      if (res.ok) {
+        const data = await res.json()
+        setPosts(prev => prev.map(p => p._id === postId
+          ? { ...p, likesCount: data.likesCount, likes: data.liked
+              ? [...(p.likes||[]), currentUser._id]
+              : (p.likes||[]).filter(id => id !== currentUser._id) }
+          : p
+        ))
+      }
+    } catch(err) { console.error(err) }
   }
 
   return (
-    <div style={{display:'flex', minHeight:'100vh', background:'var(--cur-bg)'}}>
+    <div style={{minHeight:'100vh', background:'var(--cur-bg)'}}>
       <Sidebar />
-      <main style={{marginLeft:80, flex:1, maxWidth:680, margin:'0 auto', padding:'32px 16px 32px 96px'}}>
-        
+      <main style={{marginLeft:80, padding:'32px 48px'}}>
+
         {/* Search bar */}
         <input
           value={query}
           onChange={handleSearch}
           placeholder="Search people by username..."
           style={{
-            width:'100%', padding:'12px 18px', borderRadius:999,
-            border:'1px solid var(--cur-border)',
+            width:'100%', maxWidth:600, padding:'12px 20px', 
+            borderRadius:999, border:'1px solid var(--cur-border)',
             background:'var(--cur-card)', color:'var(--cur-text)',
-            fontSize:14, outline:'none', marginBottom:20
+            fontSize:14, outline:'none', display:'block',
+            marginBottom:24
           }}
         />
 
-        {/* User results */}
-        {query && (
-          <div style={{marginBottom:24}}>
+        {/* User search results */}
+        {query ? (
+          <div style={{maxWidth:600, marginBottom:24}}>
             {searching && <p style={{color:'var(--cur-muted)', fontSize:13}}>Searching...</p>}
             {userResults.map(user => (
               <div key={user._id}
@@ -92,16 +104,20 @@ const Search = () => {
                   borderRadius:14, marginBottom:8, cursor:'pointer',
                   border:'1px solid var(--cur-border)'
                 }}>
-                <div style={{width:40, height:40, borderRadius:'50%', background:'var(--cur-muted)',
-                  overflow:'hidden', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0}}>
+                <div style={{
+                  width:42, height:42, borderRadius:'50%', 
+                  background:'var(--cur-accent)', opacity:0.8,
+                  overflow:'hidden', display:'flex', alignItems:'center', 
+                  justifyContent:'center', flexShrink:0
+                }}>
                   {user.profileImageUrl
-                    ? <img src={user.profileImageUrl} style={{width:'100%', height:'100%', objectFit:'cover'}} />
-                    : <span style={{fontWeight:'bold', color:'var(--cur-text)'}}>{user.username?.[0]?.toUpperCase()}</span>
+                    ? <img src={user.profileImageUrl} style={{width:'100%',height:'100%',objectFit:'cover'}} />
+                    : <span style={{fontWeight:'bold',color:'#fff',fontSize:16}}>{user.username?.[0]?.toUpperCase()}</span>
                   }
                 </div>
                 <div>
-                  <p style={{fontWeight:600, fontSize:14, color:'var(--cur-text)'}}>{user.username}</p>
-                  <p style={{fontSize:12, color:'var(--cur-muted)'}}>{user.firstname} {user.lastname}</p>
+                  <p style={{fontWeight:600, fontSize:14, color:'var(--cur-text)', margin:0}}>{user.username}</p>
+                  <p style={{fontSize:12, color:'var(--cur-muted)', margin:0}}>{user.firstname} {user.lastname}</p>
                 </div>
               </div>
             ))}
@@ -109,70 +125,124 @@ const Search = () => {
               <p style={{color:'var(--cur-muted)', fontSize:13}}>No users found.</p>
             )}
           </div>
-        )}
-
-        {/* Interest filter pills */}
-        {!query && (
+        ) : (
           <>
-            <div style={{display:'flex', gap:8, flexWrap:'wrap', marginBottom:20}}>
+            {/* Interest pills */}
+            <div style={{display:'flex', gap:8, flexWrap:'wrap', marginBottom:28}}>
               {['All', ...INTERESTS].map(interest => (
                 <button key={interest} onClick={() => handleInterestFilter(interest)}
                   style={{
-                    padding:'6px 16px', borderRadius:999, fontSize:13, cursor:'pointer',
-                    border:`1px solid ${activeInterest === interest ? 'var(--cur-accent)' : 'var(--cur-border)'}`,
-                    background: activeInterest === interest ? 'var(--cur-accent)' : 'transparent',
+                    padding:'7px 18px', borderRadius:999, fontSize:13, 
+                    cursor:'pointer', border:'none', fontWeight:500,
+                    background: activeInterest === interest ? 'var(--cur-accent)' : 'var(--cur-card)',
                     color: activeInterest === interest ? '#fff' : 'var(--cur-text)',
-                    transition:'all 0.2s'
+                    outline: activeInterest === interest ? 'none' : '1px solid var(--cur-border)',
+                    transition:'all 0.15s'
                   }}>
                   {interest}
                 </button>
               ))}
             </div>
 
-            {/* Posts feed */}
+            {/* 2-column grid */}
             {loadingPosts ? (
               <p style={{color:'var(--cur-muted)', textAlign:'center', padding:40}}>Loading...</p>
             ) : posts.length === 0 ? (
-              <div style={{textAlign:'center', padding:40}}>
-                <p style={{color:'var(--cur-muted)'}}>No posts for these interests yet.</p>
+              <div style={{textAlign:'center', padding:60}}>
+                <p style={{color:'var(--cur-muted)', fontSize:16}}>No posts for this interest yet.</p>
                 <p style={{color:'var(--cur-muted)', fontSize:13, marginTop:8}}>
-                  Update your interests in your profile to see relevant posts here.
+                  Set your interests in Edit Profile to see personalized content.
                 </p>
               </div>
-            ) : posts.map(post => (
-              <div key={post._id} style={{
-                background:'var(--cur-card)', border:'1px solid var(--cur-border)',
-                borderRadius:16, padding:20, marginBottom:12
+            ) : (
+              <div style={{
+                display:'grid', 
+                gridTemplateColumns:'repeat(2, 1fr)', 
+                gap:20,
+                maxWidth:1200
               }}>
-                <div style={{display:'flex', alignItems:'center', gap:10, marginBottom:10}}>
-                  <div style={{width:36, height:36, borderRadius:'50%', background:'var(--cur-muted)',
-                    overflow:'hidden', display:'flex', alignItems:'center', justifyContent:'center'}}>
-                    {post.user?.profileImageUrl
-                      ? <img src={post.user.profileImageUrl} style={{width:'100%', height:'100%', objectFit:'cover'}} />
-                      : <span style={{fontWeight:'bold', fontSize:13, color:'var(--cur-text)'}}>{post.user?.username?.[0]?.toUpperCase()}</span>
-                    }
-                  </div>
-                  <div>
-                    <p style={{fontWeight:600, fontSize:13, color:'var(--cur-text)'}}>{post.user?.username}</p>
-                    <p style={{fontSize:11, color:'var(--cur-muted)'}}>{new Date(post.createdAt).toLocaleDateString()}</p>
-                  </div>
-                  {post.category && (
-                    <span style={{
-                      marginLeft:'auto', fontSize:11, padding:'3px 10px',
-                      borderRadius:999, background:'var(--cur-accent)', color:'#fff'
-                    }}>{post.category}</span>
-                  )}
-                </div>
-                <p style={{fontSize:14, color:'var(--cur-text)', lineHeight:1.6}}>{post.content}</p>
-                {post.postImageUrl && (
-                  <img src={post.postImageUrl} style={{width:'100%', borderRadius:10, marginTop:10, maxHeight:280, objectFit:'cover'}} />
-                )}
-                <div style={{display:'flex', gap:16, marginTop:10, fontSize:13, color:'var(--cur-muted)'}}>
-                  <span>❤️ {post.likesCount}</span>
-                  <span>💬 {post.commentsCount}</span>
-                </div>
+                {posts.map(post => {
+                  const isLiked = post.likes?.some(id => 
+                    (id?._id||id)?.toString() === currentUser?._id?.toString()
+                  )
+                  return (
+                    <div key={post._id} style={{
+                      background:'var(--cur-card)', 
+                      border:'1px solid var(--cur-border)',
+                      borderRadius:18, padding:20, 
+                      display:'flex', flexDirection:'column', gap:12
+                    }}>
+                      {/* Author */}
+                      <div style={{display:'flex', alignItems:'center', gap:10}}>
+                        <div style={{
+                          width:38, height:38, borderRadius:'50%', 
+                          background:'var(--cur-accent)', opacity:0.8,
+                          overflow:'hidden', display:'flex', 
+                          alignItems:'center', justifyContent:'center', flexShrink:0
+                        }}>
+                          {post.user?.profileImageUrl
+                            ? <img src={post.user.profileImageUrl} style={{width:'100%',height:'100%',objectFit:'cover'}} />
+                            : <span style={{fontWeight:'bold',color:'#fff',fontSize:14}}>{post.user?.username?.[0]?.toUpperCase()}</span>
+                          }
+                        </div>
+                        <div style={{flex:1}}>
+                          <p style={{fontWeight:600, fontSize:13, color:'var(--cur-text)', margin:0,
+                            cursor:'pointer'}}
+                            onClick={() => navigate(`/profile/${post.user?._id}`)}>
+                            {post.user?.username}
+                          </p>
+                          <p style={{fontSize:11, color:'var(--cur-muted)', margin:0}}>
+                            {new Date(post.createdAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                        {post.category && (
+                          <span style={{
+                            fontSize:11, padding:'3px 10px', borderRadius:999,
+                            background:'var(--cur-accent)', color:'#fff', fontWeight:600
+                          }}>{post.category}</span>
+                        )}
+                      </div>
+
+                      {/* Content */}
+                      <p style={{fontSize:14, color:'var(--cur-text)', lineHeight:1.6, margin:0}}>
+                        {post.content}
+                      </p>
+
+                      {/* Image */}
+                      {post.postImageUrl && (
+                        <div style={{borderRadius:12, overflow:'hidden', background:'var(--cur-hover)'}}>
+                          <img src={post.postImageUrl} 
+                            style={{width:'100%', height:200, objectFit:'cover', display:'block'}} />
+                        </div>
+                      )}
+
+                      {/* Like & Comment */}
+                      <div style={{display:'flex', gap:20, paddingTop:8, borderTop:'1px solid var(--cur-border)'}}>
+                        <button
+                          onClick={() => handleLike(post._id)}
+                          style={{
+                            display:'flex', alignItems:'center', gap:6,
+                            background:'none', border:'none', cursor:'pointer',
+                            color: isLiked ? '#ef4444' : 'var(--cur-muted)',
+                            fontSize:13, fontWeight: isLiked ? 600 : 400
+                          }}>
+                          {isLiked ? '❤️' : '🤍'} {post.likesCount || 0}
+                        </button>
+                        <button
+                          onClick={() => navigate(`/profile/${post.user?._id}`)}
+                          style={{
+                            display:'flex', alignItems:'center', gap:6,
+                            background:'none', border:'none', cursor:'pointer',
+                            color:'var(--cur-muted)', fontSize:13
+                          }}>
+                          💬 {post.commentsCount || 0}
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
-            ))}
+            )}
           </>
         )}
       </main>

@@ -17,13 +17,12 @@ import {
 const Header = () => {
   const { currentUser, isAuthenticated, logout } = useAuth()
 
- 
-    if (isAuthenticated) return null
-
   const handleLogout = async () => {
     await logout()
     window.location.href = "/"
   }
+
+    if (isAuthenticated) return null
 
   return (
     <nav className={navbarClass}>
