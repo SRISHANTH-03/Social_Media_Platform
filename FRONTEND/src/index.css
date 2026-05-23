@@ -8,11 +8,11 @@ body {
 }
 
 /* Override Tailwind whites and grays with theme vars */
-.bg-white, .bg-\[#f5f5f7\], .bg-gray-50, .bg-gray-100 {
+.bg-white, .bg-gray-50, .bg-gray-100 {
   background-color: var(--cur-card, #ffffff) !important;
 }
 
-.text-\[#1d1d1f\], .text-gray-900, .text-black {
+.text-gray-900, .text-black {
   color: var(--cur-text, #1d1d1f) !important;
 }
 
@@ -21,7 +21,7 @@ body {
   color: #ef4444 !important;
 }
 
-.text-\[#6e6e73\], .text-gray-500, .text-gray-600 {
+.text-gray-500, .text-gray-600 {
   color: var(--cur-muted, #6e6e73) !important;
 }
 
