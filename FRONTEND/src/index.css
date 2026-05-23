@@ -16,6 +16,20 @@ body {
   color: var(--cur-text, #1d1d1f) !important;
 }
 
+/* Catch-all for dark themes */
+p, span, h1, h2, h3, h4, h5, h6, label, strong, li, td, th, div {
+  color: var(--cur-text) !important;
+}
+
+/* But keep accent/action colors */
+.text-blue-600, .text-blue-500, [style*="color:#"] {
+  color: unset !important;
+}
+
+.text-red-400, .text-red-500, .text-red-600 {
+  color: #ef4444 !important;
+}
+
 .text-\[#6e6e73\], .text-gray-500, .text-gray-600 {
   color: var(--cur-muted, #6e6e73) !important;
 }

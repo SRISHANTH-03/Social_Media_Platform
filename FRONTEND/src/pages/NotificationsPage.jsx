@@ -6,11 +6,19 @@ const NotificationsPage = () => {
   const [notifications, setNotifications] = useState([])
   const [loading, setLoading] = useState(true)
 
+  const fetchNotifs = async () => {
+    try {
+      const r = await fetch(`${API_URL}/notification`, { credentials: 'include' })
+      const d = await r.json()
+      setNotifications(d.notifications || [])
+    } catch(e) {}
+    finally { setLoading(false) }
+  }
+
   useEffect(() => {
-    fetch(`${API_URL}/notification`, { credentials: 'include' })
-      .then(r => r.json())
-      .then(d => setNotifications(d.notifications || []))
-      .finally(() => setLoading(false))
+    fetchNotifs()
+    const interval = setInterval(fetchNotifs, 15000)
+    return () => clearInterval(interval)
   }, [])
 
   const clearAll = async () => {
@@ -27,36 +35,45 @@ const NotificationsPage = () => {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div style={{minHeight:'100vh', background:'var(--cur-bg)'}}>
       <Sidebar />
-      <main className="ml-20 flex-1 max-w-2xl mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-xl font-bold">Notifications</h1>
+      <main style={{marginLeft:80, maxWidth:680, margin:'0 auto', padding:'32px 16px 32px 96px'}}>
+        <div style={{display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:24}}>
+          <h1 style={{fontSize:22, fontWeight:700, color:'var(--cur-text)'}}>Notifications</h1>
           {notifications.length > 0 && (
-            <button onClick={clearAll} className="text-sm text-red-500 hover:underline">Clear all</button>
+            <button onClick={clearAll} style={{fontSize:13, color:'#ef4444', background:'none', border:'none', cursor:'pointer'}}>
+              Clear all
+            </button>
           )}
         </div>
-        {loading ? <p className="text-center text-gray-400 py-20">Loading...</p>
+        {loading
+          ? <p style={{textAlign:'center', color:'var(--cur-muted)', padding:40}}>Loading...</p>
           : notifications.length === 0
-            ? <p className="text-center text-gray-400 py-20">No notifications yet</p>
-            : (
-              <div className="space-y-3">
-                {notifications.map(n => (
-                  <div key={n._id} className={`flex items-center gap-3 bg-white p-4 rounded-xl shadow-sm ${!n.isRead ? 'border-l-4 border-blue-500' : ''}`}>
-                    <div className="w-10 h-10 rounded-full bg-gray-300 overflow-hidden flex items-center justify-center">
-                      {n.sender?.profileImageUrl
-                        ? <img src={n.sender.profileImageUrl} className="w-full h-full object-cover" />
-                        : <span className="text-sm font-bold text-gray-500">{n.sender?.username?.[0]?.toUpperCase()}</span>
-                      }
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm"><span className="font-semibold">{n.sender?.username}</span> {getIcon(n.type)} {n.message}</p>
-                      <p className="text-xs text-gray-400">{new Date(n.createdAt).toLocaleDateString()}</p>
-                    </div>
-                  </div>
-                ))}
+            ? <p style={{textAlign:'center', color:'var(--cur-muted)', padding:40}}>No notifications yet</p>
+            : notifications.map(n => (
+              <div key={n._id} style={{
+                display:'flex', alignItems:'center', gap:12,
+                background:'var(--cur-card)', padding:'14px 16px',
+                borderRadius:14, marginBottom:8,
+                borderLeft: !n.isRead ? '3px solid var(--cur-accent)' : '3px solid transparent',
+                border:`1px solid var(--cur-border)`
+              }}>
+                <div style={{width:40, height:40, borderRadius:'50%', background:'var(--cur-hover)',
+                  overflow:'hidden', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0}}>
+                  {n.sender?.profileImageUrl
+                    ? <img src={n.sender.profileImageUrl} style={{width:'100%', height:'100%', objectFit:'cover'}} />
+                    : <span style={{fontWeight:'bold', color:'var(--cur-text)'}}>{n.sender?.username?.[0]?.toUpperCase()}</span>
+                  }
+                </div>
+                <div style={{flex:1}}>
+                  <p style={{fontSize:14, color:'var(--cur-text)'}}>
+                    <strong>{n.sender?.username}</strong> {getIcon(n.type)} {n.message}
+                  </p>
+                  <p style={{fontSize:12, color:'var(--cur-muted)', marginTop:2}}>{new Date(n.createdAt).toLocaleDateString()}</p>
+                </div>
               </div>
-            )}
+            ))
+        }
       </main>
     </div>
   )

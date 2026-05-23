@@ -175,8 +175,14 @@ const PostCard = ({ post, currentUser, onDelete }) => {
 
         <p className={`${bodyText} mb-3`}>{post.content}</p>
         {post.postImageUrl && (
-          <img src={post.postImageUrl} alt="post" className="w-full rounded-lg max-h-80 object-cover mb-3" />
-        )}
+       <div style={{width:'100%', borderRadius:12, overflow:'hidden', marginBottom:12, background:'var(--cur-hover)'}}>
+         <img 
+          src={post.postImageUrl} 
+          alt="post" 
+          style={{width:'100%', height:'auto', maxHeight:480, objectFit:'cover', display:'block'}}
+        />
+     </div>
+    )}
 
         <div className="flex items-center gap-6 mt-2 text-sm text-gray-500">
           <button onClick={handleLike} disabled={loadingLike}
@@ -237,6 +243,12 @@ const Feed = () => {
   const [hasMore, setHasMore] = useState(true)
 
   useEffect(() => { fetchPosts(1) }, [])
+
+   useEffect(() => {
+    const onFocus = () => fetchPosts(1)
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [])
 
   const fetchPosts = async (pageNum) => {
     try {

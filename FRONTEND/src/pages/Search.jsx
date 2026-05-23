@@ -20,8 +20,11 @@ const Search = () => {
 
   // Load interest-based posts on mount using user's own interests
   useEffect(() => {
-    fetchInterestPosts([])
-  }, [])
+    const userInterests = currentUser?.interests || []
+    fetchInterestPosts(userInterests)
+    if (userInterests.length > 0) setActiveInterest(userInterests[0])
+  }, [currentUser])
+
   const fetchInterestPosts = async (interests) => {
     setLoadingPosts(true)
     try {
