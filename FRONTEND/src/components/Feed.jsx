@@ -294,7 +294,9 @@ const Feed = () => {
        flex:1, padding: window.innerWidth < 768 ? '16px 12px' : '16px 32px',
        maxWidth: '100%'
       }}> 
-       <div style={{maxWidth:680, margin:'0 auto'}}></div>
+       <div style={{maxWidth:680, margin:'0 auto'}}>
+
+         <div className="flex items-center justify-between mb-6"></div>
         
         <div className="flex items-center justify-between mb-6">
           <h1 style={{fontSize:20, fontWeight:700, color:'var(--cur-text)'}}>New Posts</h1>
@@ -328,6 +330,7 @@ const Feed = () => {
             )}
           </div>
         )}
+            </div>
       </main>
     </div>
   )
