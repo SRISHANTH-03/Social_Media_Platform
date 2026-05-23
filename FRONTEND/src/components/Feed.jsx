@@ -179,16 +179,27 @@ const PostCard = ({ post, currentUser, onDelete }) => {
          <img 
           src={post.postImageUrl} 
           alt="post" 
-          style={{width:'100%', height:'auto', maxHeight:480, objectFit:'cover', display:'block'}}
+          style={{width:'100%', height:280, objectFit:'cover', display:'block'}}
         />
      </div>
     )}
 
         <div className="flex items-center gap-6 mt-2 text-sm text-gray-500">
           <button onClick={handleLike} disabled={loadingLike}
-            className={`flex items-center gap-1.5 transition hover:text-blue-600 ${liked ? 'text-blue-600 font-semibold' : ''}`}>
-            <LikeIcon filled={liked} /> {likesCount}
-          </button>
+              style={{
+                 display:'flex', alignItems:'center', gap:6,
+                 background:'none', border:'none', cursor:'pointer',
+                 color: liked ? '#0066cc' : 'var(--cur-muted)',
+                 fontWeight: liked ? 600 : 400, fontSize:14,
+                 transition:'color 0.2s'
+             }}>
+                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                fill={liked ? '#0066cc' : 'none'} viewBox="0 0 24 24" stroke={liked ? '#0066cc' : 'currentColor'}>
+               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+              d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905a3.61 3.61 0 01-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
+          </svg>
+      {likesCount}
+      </button>
           <button onClick={() => setShowComments(prev => !prev)}
             className="flex items-center gap-1.5 transition hover:text-blue-600">
             <ChatIcon /> {comments.length}
