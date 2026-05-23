@@ -9,7 +9,7 @@ import { loadSavedTheme } from './styles/themes'
 loadSavedTheme()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <GoogleOAuthProvider clientId="294123448374-sn8m15ah1rh147q9an3bt32kvkhke5uh.apps.googleusercontent.com">
+  <GoogleOAuthProvider clientId="294123448374-e2jorlp594vgk77f987622033jr86bhf.apps.googleusercontent.com">
     <App />
   </GoogleOAuthProvider>
 )
