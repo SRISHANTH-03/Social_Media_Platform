@@ -13,7 +13,7 @@ import googleAuthRoute from "./APIs/googleAuth.js"
 const app=exp()
 app.use(cors({
     origin:[
-        'https://socialmediaplatformm.netlify.app'
+        'https://socify-ten.vercel.app'
     ],
     credentials:true
 }))
