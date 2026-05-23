@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../store/authStore'
 import { API_URL } from '../../config.js'
 import { pageBackground, pageWrapper, cardClass, headingClass, bodyText, secondaryBtn } from '../styles/common'
-
+import ThemePicker from './ThemePicker'
 
 const LikeCommentBar = ({ post, currentUser, apiUrl }) => {
   const [liked, setLiked] = useState(
@@ -253,7 +253,12 @@ function UserProfile() {
             {isOwnProfile ? (
                 <div className="flex flex-col gap-2">
                <button onClick={() => setShowEditModal(true)} className="bg-black text-white text-sm px-5 py-2 rounded-full hover:bg-gray-800 transition">Edit Profile</button>
-               <button onClick={handleLogout} className={secondaryBtn}>Logout</button>
+                <button onClick={handleLogout} className={secondaryBtn}>Logout</button>
+               {window.innerWidth < 768 && (
+                 <div style={{marginTop:4}}>
+                 <ThemePicker inline />
+                </div>
+              )}
                <button onClick={async () => {
                  if (!window.confirm('Delete your account? This cannot be undone.')) return
                 const res = await fetch(`${API_URL}/auth/delete`, { method: 'PATCH', credentials: 'include' })

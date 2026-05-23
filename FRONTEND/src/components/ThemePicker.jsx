@@ -9,7 +9,7 @@ const PaletteIcon = () => (
   </svg>
 )
 
-const ThemePicker = () => {
+const ThemePicker = ({ inline = false }) => {
   const [active, setActive] = useState('ocean')
   const [open, setOpen] = useState(false)
 
@@ -22,6 +22,50 @@ const ThemePicker = () => {
     applyTheme(key)
     setActive(key)
     setOpen(false)
+  }
+
+    // Inline mode for mobile profile page
+  if (inline) {
+    return (
+      <div style={{
+        background:'var(--cur-card)',
+        border:'1px solid var(--cur-border)',
+        borderRadius:16, padding:16
+      }}>
+        <p style={{
+          fontSize:11, fontWeight:700, letterSpacing:2,
+          color:'var(--cur-muted)', textTransform:'uppercase',
+          marginBottom:12
+        }}>Theme</p>
+        <div style={{display:'flex', flexDirection:'column', gap:4}}>
+          {Object.entries(themes).map(([key, theme]) => (
+            <button
+              key={key}
+              onClick={() => { applyTheme(key); setActive(key) }}
+              style={{
+                display:'flex', alignItems:'center', gap:10,
+                padding:'10px 12px', borderRadius:10, border:'none',
+                cursor:'pointer', width:'100%', textAlign:'left',
+                background: active === key ? 'var(--cur-accent)' : 'transparent',
+                color: active === key ? '#fff' : 'var(--cur-text)',
+                transition:'all 0.15s',
+              }}
+            >
+              <div style={{display:'flex', gap:3, flexShrink:0}}>
+                {[theme.vars['--cur-accent'], theme.vars['--cur-card'], theme.vars['--cur-muted']].map((c, i) => (
+                  <div key={i} style={{
+                    width:10, height:10, borderRadius:'50%',
+                    background:c, border:'1px solid rgba(0,0,0,0.1)'
+                  }} />
+                ))}
+              </div>
+              <span style={{fontSize:14}}>{theme.icon} {theme.name}</span>
+              {active === key && <span style={{marginLeft:'auto'}}>✓</span>}
+            </button>
+          ))}
+        </div>
+      </div>
+    )
   }
 
   return (
