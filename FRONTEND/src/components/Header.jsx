@@ -30,7 +30,7 @@ const Header = () => {
 
         {/* Logo */}
         <NavLink to="/" className={navBrandClass}>
-          SocialMediaPlatform
+          Socify
         </NavLink>
 
         {/* Nav Links */}
