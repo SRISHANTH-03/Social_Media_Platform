@@ -1,3 +1,4 @@
+import { themes, applyTheme } from '../styles/themes'
 import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../store/authStore'
@@ -138,6 +139,81 @@ useEffect(() => {
 }
 
 
+import { themes, applyTheme } from '../styles/themes'
+
+const MobileThemeButton = () => {
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(localStorage.getItem('app-theme') || 'light')
+
+  const handleSelect = (key) => {
+    applyTheme(key)
+    setActive(key)
+    setOpen(false)
+  }
+
+  return (
+    <div style={{position:'relative'}}>
+      <button
+        onClick={() => setOpen(p => !p)}
+        style={{
+          display:'flex', alignItems:'center', justifyContent:'center', gap:8,
+          padding:'8px 16px', borderRadius:999,
+          border:'1px solid var(--cur-border)',
+          background:'transparent',
+          color:'var(--cur-text)',
+          fontSize:13, fontWeight:600,
+          cursor:'pointer', width:'100%'
+        }}
+      >
+        🎨 Theme
+        <span style={{
+          fontSize:11, padding:'2px 8px', borderRadius:999,
+          background:'var(--cur-accent)', color:'#fff', fontWeight:700
+        }}>
+          {active.charAt(0).toUpperCase() + active.slice(1)}
+        </span>
+      </button>
+
+      {open && (
+        <div style={{
+          position:'absolute', bottom:'110%', left:0, right:0,
+          background:'var(--cur-card)',
+          border:'1px solid var(--cur-border)',
+          borderRadius:16, padding:12,
+          zIndex:100,
+          boxShadow:'0 8px 32px rgba(0,0,0,0.2)'
+        }}>
+          {Object.entries(themes).map(([key, theme]) => (
+            <button
+              key={key}
+              onClick={() => handleSelect(key)}
+              style={{
+                display:'flex', alignItems:'center', gap:10,
+                padding:'10px 12px', borderRadius:10, border:'none',
+                cursor:'pointer', width:'100%', textAlign:'left',
+                background: active === key ? 'var(--cur-accent)' : 'transparent',
+                color: active === key ? '#fff' : 'var(--cur-text)',
+                fontSize:13, marginBottom:2, transition:'all 0.15s'
+              }}
+            >
+              <div style={{display:'flex', gap:3, flexShrink:0}}>
+                {[theme.vars['--cur-accent'], theme.vars['--cur-bg'], theme.vars['--cur-card']].map((c, i) => (
+                  <div key={i} style={{
+                    width:10, height:10, borderRadius:'50%',
+                    background:c, border:'1px solid rgba(0,0,0,0.1)'
+                  }} />
+                ))}
+              </div>
+              <span>{theme.icon} {theme.name}</span>
+              {active === key && <span style={{marginLeft:'auto'}}>✓</span>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 
 function UserProfile() {
   const { userId }             = useParams()
@@ -255,10 +331,8 @@ function UserProfile() {
                <button onClick={() => setShowEditModal(true)} className="bg-black text-white text-sm px-5 py-2 rounded-full hover:bg-gray-800 transition">Edit Profile</button>
                 <button onClick={handleLogout} className={secondaryBtn}>Logout</button>
                {window.innerWidth < 768 && (
-                 <div style={{marginTop:4}}>
-                 <ThemePicker inline />
-                </div>
-              )}
+                <MobileThemeButton />
+                )}
                <button onClick={async () => {
                  if (!window.confirm('Delete your account? This cannot be undone.')) return
                 const res = await fetch(`${API_URL}/auth/delete`, { method: 'PATCH', credentials: 'include' })
