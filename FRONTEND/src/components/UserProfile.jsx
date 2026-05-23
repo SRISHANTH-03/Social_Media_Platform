@@ -349,7 +349,12 @@ function UserProfile() {
             {isOwnProfile ? (
                 <div className="flex flex-col gap-2">
                <button onClick={() => setShowEditModal(true)} className="bg-black text-white text-sm px-5 py-2 rounded-full hover:bg-gray-800 transition">Edit Profile</button>
-                <button onClick={handleLogout} className={secondaryBtn}>Logout</button>
+                <button
+                 onClick={handleLogout}
+                   className="bg-red-500 hover:bg-red-600 text-white text-sm px-5 py-2 rounded-full transition shadow-md"
+                    >
+                       Logout
+                 </button>
                {window.innerWidth < 768 && (
                 <MobileThemeButton />
                 )}
