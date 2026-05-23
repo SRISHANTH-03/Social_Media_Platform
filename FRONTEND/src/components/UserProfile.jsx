@@ -151,37 +151,55 @@ const MobileThemeButton = () => {
     setOpen(false)
   }
 
+  const currentTheme = themes[active]
+
   return (
     <div style={{position:'relative'}}>
+
+      {/* Trigger button */}
       <button
         onClick={() => setOpen(p => !p)}
         style={{
-          display:'flex', alignItems:'center', justifyContent:'center', gap:8,
-          padding:'8px 16px', borderRadius:999,
-          border:'1px solid var(--cur-border)',
-          background:'transparent',
-          color:'var(--cur-text)',
-          fontSize:13, fontWeight:600,
-          cursor:'pointer', width:'100%'
+          display:'flex', alignItems:'center', justifyContent:'space-between',
+          padding:'10px 16px', borderRadius:999,
+          border:'1px solid var(--cur-border, #d2d2d7)',
+          background:'var(--cur-card, #ffffff)',
+          cursor:'pointer', width:'100%',
+          transition:'all 0.2s'
         }}
       >
-        🎨 Theme
-        <span style={{
-          fontSize:11, padding:'2px 8px', borderRadius:999,
-          background:'var(--cur-accent)', color:'#fff', fontWeight:700
-        }}>
-          {active.charAt(0).toUpperCase() + active.slice(1)}
-        </span>
+        <div style={{display:'flex', alignItems:'center', gap:8}}>
+          <span style={{fontSize:16}}>🎨</span>
+          <span style={{fontSize:13, fontWeight:600, color:'var(--cur-text)'}}>Theme</span>
+        </div>
+        <div style={{display:'flex', alignItems:'center', gap:8}}>
+          {currentTheme && (
+            <div style={{display:'flex', gap:3}}>
+              {[currentTheme.vars['--cur-accent'], currentTheme.vars['--cur-bg'], currentTheme.vars['--cur-card']].map((c, i) => (
+                <div key={i} style={{width:8, height:8, borderRadius:'50%', background:c, border:'1px solid rgba(0,0,0,0.1)'}} />
+              ))}
+            </div>
+          )}
+          <span style={{
+            fontSize:12, fontWeight:700, color:'var(--cur-accent)',
+            background:'var(--cur-hover)', padding:'2px 10px',
+            borderRadius:999
+          }}>
+            {currentTheme?.name || active}
+          </span>
+          <span style={{color:'var(--cur-muted)', fontSize:12}}>{open ? '▲' : '▼'}</span>
+        </div>
       </button>
 
+      {/* Dropdown */}
       {open && (
         <div style={{
           position:'absolute', bottom:'110%', left:0, right:0,
           background:'var(--cur-card)',
           border:'1px solid var(--cur-border)',
-          borderRadius:16, padding:12,
-          zIndex:100,
-          boxShadow:'0 8px 32px rgba(0,0,0,0.2)'
+          borderRadius:16, padding:8,
+          zIndex:200,
+          boxShadow:'0 -4px 32px rgba(0,0,0,0.15)'
         }}>
           {Object.entries(themes).map(([key, theme]) => (
             <button
@@ -189,23 +207,26 @@ const MobileThemeButton = () => {
               onClick={() => handleSelect(key)}
               style={{
                 display:'flex', alignItems:'center', gap:10,
-                padding:'10px 12px', borderRadius:10, border:'none',
+                padding:'10px 14px', borderRadius:12, border:'none',
                 cursor:'pointer', width:'100%', textAlign:'left',
                 background: active === key ? 'var(--cur-accent)' : 'transparent',
                 color: active === key ? '#fff' : 'var(--cur-text)',
-                fontSize:13, marginBottom:2, transition:'all 0.15s'
+                fontSize:14, fontWeight: active === key ? 600 : 400,
+                transition:'all 0.15s', marginBottom:2
               }}
             >
-              <div style={{display:'flex', gap:3, flexShrink:0}}>
+              <div style={{display:'flex', gap:4, flexShrink:0}}>
                 {[theme.vars['--cur-accent'], theme.vars['--cur-bg'], theme.vars['--cur-card']].map((c, i) => (
                   <div key={i} style={{
-                    width:10, height:10, borderRadius:'50%',
+                    width:11, height:11, borderRadius:'50%',
                     background:c, border:'1px solid rgba(0,0,0,0.1)'
                   }} />
                 ))}
               </div>
               <span>{theme.icon} {theme.name}</span>
-              {active === key && <span style={{marginLeft:'auto'}}>✓</span>}
+              {active === key && (
+                <span style={{marginLeft:'auto', fontSize:14}}>✓</span>
+              )}
             </button>
           ))}
         </div>
