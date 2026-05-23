@@ -69,7 +69,7 @@ const Home = () => {
       </section>
 
       {/* Features */}
-      <section style={{padding:'80px 24px', maxWidth:1080, margin:'0 auto'}}>
+      <section style={{padding:'80px 80px', maxWidth:1080, margin:'0 auto'}}>
         <h2 style={{
           textAlign:'center', fontSize:36, fontWeight:800, 
           color:'#1d1d1f', marginBottom:12, letterSpacing:-1
