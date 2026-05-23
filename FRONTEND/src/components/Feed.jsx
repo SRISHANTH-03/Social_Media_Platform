@@ -133,7 +133,7 @@ const PostCard = ({ post, currentUser, onDelete }) => {
   }
 
   return (
-    <div className={`${cardClass} flex gap-6`}>
+    <div className={cardClass} style={{display:'flex', flexDirection: window.innerWidth < 768 ? 'column' : 'row', gap: window.innerWidth < 768 ? 0 : 24}}>
       <div className="flex-1 min-w-0">
 
         {/* Author row */}
@@ -208,7 +208,14 @@ const PostCard = ({ post, currentUser, onDelete }) => {
       </div>
 
       {showComments && (
-        <div className="w-64 shrink-0 border-l border-gray-200 pl-4 flex flex-col">
+        <div style={{
+           width: window.innerWidth < 768 ? '100%' : 256,
+           borderLeft: window.innerWidth < 768 ? 'none' : '1px solid var(--cur-border)',
+           borderTop: window.innerWidth < 768 ? '1px solid var(--cur-border)' : 'none',
+          paddingLeft: window.innerWidth < 768 ? 0 : 16,
+          paddingTop: window.innerWidth < 768 ? 12 : 0,
+          display:'flex', flexDirection:'column', flexShrink:0
+          }}>
           <p className="font-semibold text-sm mb-3">Comments</p>
           <div className="flex-1 overflow-y-auto max-h-52 space-y-2 mb-3">
             {comments.length === 0
@@ -282,9 +289,13 @@ const Feed = () => {
       <Sidebar />
 
       {/* MAIN */}
-      <main style={{marginLeft:200, marginRight:200 , flex:1, padding:'16px 32px'}}>
+      <main style={{
+       marginLeft: window.innerWidth >= 768 ? 80 : 0,
+       flex:1, padding: window.innerWidth < 768 ? '16px 12px' : '16px 32px',
+       maxWidth: '100%'
+      }}> 
        <div style={{maxWidth:680, margin:'0 auto'}}></div>
-        <div style={{maxWidth:680, margin:'0 auto'}}></div>
+        
         <div className="flex items-center justify-between mb-6">
           <h1 style={{fontSize:20, fontWeight:700, color:'var(--cur-text)'}}>New Posts</h1>
           <button onClick={() => navigate('/create-post')}

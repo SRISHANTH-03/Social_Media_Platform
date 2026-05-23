@@ -1,8 +1,7 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../store/authStore'
 import ThemePicker from './ThemePicker'
-import { API_URL } from '../../config.js'
 
 const HomeIcon = () => <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
 const SearchIcon = () => <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
@@ -13,16 +12,93 @@ const Sidebar = ({ unreadCount = 0 }) => {
   const navigate = useNavigate()
   const location = useLocation()
   const { currentUser } = useAuth()
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768)
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   const btnStyle = (path) => ({
     display:'flex', flexDirection:'column', alignItems:'center',
+    justifyContent:'center',
     gap:4, padding:12, borderRadius:12, border:'none', cursor:'pointer',
-    width:56, height:56, justifyContent:'center',
-    background: location.pathname === path ? 'var(--cur-accent, #1d1d1f)' : 'transparent',
+    width: isMobile ? 48 : 56,
+    height: isMobile ? 48 : 56,
+    background: location.pathname === path ? 'var(--cur-accent, #0066cc)' : 'transparent',
     color: location.pathname === path ? '#ffffff' : 'var(--cur-muted, #6e6e73)',
     transition:'all 0.2s'
   })
 
+  const avatarEl = (
+    <div style={{
+      width: isMobile ? 28 : 32,
+      height: isMobile ? 28 : 32,
+      borderRadius:'50%',
+      background:'var(--cur-muted,#ccc)',
+      overflow:'hidden',
+      display:'flex', alignItems:'center', justifyContent:'center'
+    }}>
+      {currentUser?.profileImageUrl
+        ? <img src={currentUser.profileImageUrl} style={{width:'100%',height:'100%',objectFit:'cover'}} />
+        : <span style={{fontSize:11, fontWeight:'bold', color:'var(--cur-text)'}}>{currentUser?.firstname?.[0]}</span>
+      }
+    </div>
+  )
+
+  // ── MOBILE — bottom tab bar ──────────────────────────────────────
+  if (isMobile) {
+    return (
+      <nav style={{
+        position:'fixed', bottom:0, left:0, right:0,
+        height:60,
+        display:'flex', alignItems:'center', justifyContent:'space-around',
+        background:'var(--cur-sidebar, #ffffff)',
+        borderTop:'1px solid var(--cur-border, #e5e7eb)',
+        zIndex:50,
+        paddingBottom:'env(safe-area-inset-bottom, 0px)'
+      }}>
+        <button onClick={() => navigate('/feed')} style={btnStyle('/feed')}>
+          <HomeIcon />
+        </button>
+
+        <button onClick={() => navigate('/search')} style={btnStyle('/search')}>
+          <SearchIcon />
+        </button>
+
+        <button onClick={() => navigate('/create-post')} style={{
+          ...btnStyle('/create-post'),
+          background:'var(--cur-accent, #0066cc)',
+          color:'#fff',
+          borderRadius:'50%',
+          width:46, height:46
+        }}>
+          <PlusIcon />
+        </button>
+
+        <div style={{position:'relative'}}>
+          <button onClick={() => navigate('/notifications')} style={btnStyle('/notifications')}>
+            <BellIcon />
+          </button>
+          {unreadCount > 0 && (
+            <span style={{
+              position:'absolute', top:6, right:6,
+              width:8, height:8,
+              background:'#ef4444', borderRadius:'50%',
+              border:'2px solid var(--cur-sidebar)'
+            }} />
+          )}
+        </div>
+
+        <button onClick={() => navigate('/user-profile')} style={btnStyle('/user-profile')}>
+          {avatarEl}
+        </button>
+      </nav>
+    )
+  }
+
+  // ── DESKTOP — left sidebar ───────────────────────────────────────
   return (
     <aside style={{
       position:'fixed', left:0, top:0, height:'100vh', width:80,
@@ -51,24 +127,20 @@ const Sidebar = ({ unreadCount = 0 }) => {
           <BellIcon />
         </button>
         {unreadCount > 0 && (
-          <span style={{position:'absolute', top:8, right:8, width:10, height:10,
-            background:'#ef4444', borderRadius:'50%', border:'2px solid var(--cur-sidebar)'}} />
+          <span style={{
+            position:'absolute', top:8, right:8, width:10, height:10,
+            background:'#ef4444', borderRadius:'50%',
+            border:'2px solid var(--cur-sidebar)'
+          }} />
         )}
       </div>
 
       <button onClick={() => navigate('/user-profile')} style={btnStyle('/user-profile')} title="Profile">
-        <div style={{width:32, height:32, borderRadius:'50%', background:'var(--cur-muted,#ccc)',
-          overflow:'hidden', display:'flex', alignItems:'center', justifyContent:'center'}}>
-          {currentUser?.profileImageUrl
-            ? <img src={currentUser.profileImageUrl} style={{width:'100%', height:'100%', objectFit:'cover'}} />
-            : <span style={{fontSize:12, fontWeight:'bold', color:'var(--cur-text)'}}>{currentUser?.firstname?.[0]}</span>
-          }
-        </div>
+        {avatarEl}
       </button>
-      {/* spacer to push theme to bottom */}
-      <div style={{ flex: 1 }} />
-      <ThemePicker />
 
+      <div style={{flex:1}} />
+      <ThemePicker />
     </aside>
   )
 }

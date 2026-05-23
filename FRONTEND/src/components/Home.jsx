@@ -15,7 +15,7 @@ const Home = () => {
       <section style={{
         background:'linear-gradient(160deg, #f0f4ff 0%, #ffffff 60%)',
         textAlign:'center', 
-        padding:'120px 24px 100px',
+        padding: window.innerWidth < 768 ? '60px 20px 60px' : '120px 24px 100px',
         borderBottom:'1px solid #e8e8ed'
       }}>
         <div style={{

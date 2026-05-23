@@ -231,7 +231,7 @@ function UserProfile() {
 
         {/* Profile Header */}
         <div className={`${cardClass} mb-8`}>
-          <div className="flex items-center gap-6">
+          <div style={{display:'flex', flexDirection: window.innerWidth < 768 ? 'column' : 'row', alignItems: window.innerWidth < 768 ? 'center' : 'flex-start', gap: window.innerWidth < 768 ? 16 : 24, textAlign: window.innerWidth < 768 ? 'center' : 'left'}}>
             <div className="w-24 h-24 bg-gray-300 rounded-full flex items-center justify-center shrink-0 overflow-hidden">
               {user.profileImageUrl
                 ? <img src={user.profileImageUrl} alt="Profile" className="w-full h-full object-cover" />
@@ -243,7 +243,7 @@ function UserProfile() {
               <h1 style={{fontSize:24, fontWeight:700, color:'var(--cur-text)'}}>{user.firstname} {user.lastname}</h1>
                 <p style={{color:'var(--cur-muted)', marginTop:4}}>@{user.username}</p>
               {user.bio && <p className={`${bodyText} mt-2`}>{user.bio}</p>}
-              <div className="flex gap-4 mt-4">
+              <div style={{display:'flex', gap:16, marginTop:16, justifyContent: window.innerWidth < 768 ? 'center' : 'flex-start'}}>
                 <span className={bodyText}><strong>{user.followers?.length || 0}</strong> Followers</span>
                 <span className={bodyText}><strong>{user.following?.length || 0}</strong> Following</span>
                 <span className={bodyText}><strong>{posts.length}</strong> Posts</span>

@@ -68,8 +68,8 @@ const CreatePost = () => {
 
   return (
     <div className={pageBackground}>
-      <div className={pageWrapper}>
-        <div className="max-w-2xl mx-auto">
+      <div style={{padding: window.innerWidth < 768 ? '16px 12px' : '64px 24px'}}>
+  <div style={{maxWidth:680, margin:'0 auto'}}>
 
           <h1 style={{fontSize:24, fontWeight:700, color:'var(--cur-text)', marginBottom:24}}>Create a Post</h1>
 

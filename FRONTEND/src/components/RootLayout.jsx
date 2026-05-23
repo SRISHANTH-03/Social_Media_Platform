@@ -29,7 +29,10 @@ function RootLayout() {
     <div>
       {isAuthenticated ? <Sidebar unreadCount={unreadCount} /> : <Header />}
 
-      <div className='min-h-screen' style={{marginLeft: isAuthenticated ? 80 : 0}}>
+      <div className='min-h-screen' style={{
+        marginLeft: isAuthenticated && window.innerWidth >= 768 ? 80 : 0,
+        paddingBottom: isAuthenticated && window.innerWidth < 768 ? 60 : 0
+      }}>
         <Outlet />
       </div>
 

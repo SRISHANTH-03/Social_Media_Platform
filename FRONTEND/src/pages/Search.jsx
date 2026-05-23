@@ -75,7 +75,10 @@ const Search = () => {
   return (
     <div style={{minHeight:'100vh', background:'var(--cur-bg)'}}>
       <Sidebar />
-      <main style={{marginLeft:80, padding:'32px 48px'}}>
+      <main style={{
+         marginLeft: window.innerWidth >= 768 ? 80 : 0,
+        padding: window.innerWidth < 768 ? '16px 12px' : '32px 48px'
+        }}>
 
         {/* Search bar */}
         <input
@@ -157,7 +160,7 @@ const Search = () => {
             ) : (
               <div style={{
                 display:'grid', 
-                gridTemplateColumns:'repeat(2, 1fr)', 
+                gridTemplateColumns: window.innerWidth < 768 ? '1fr' : 'repeat(2, 1fr)',
                 gap:20,
                 maxWidth:1200
               }}>
