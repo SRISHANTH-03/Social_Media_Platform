@@ -36,7 +36,7 @@ function RootLayout() {
         <Outlet />
       </div>
 
-      <Footer />
+      {!isAuthenticated && <Footer />}
     </div>
   )
 }
