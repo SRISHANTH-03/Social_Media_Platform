@@ -2,6 +2,7 @@ import React from "react"
 import { NavLink } from "react-router-dom"
 import { useAuth } from "../store/authStore"
 import Notifications from "./Notifications"
+import { API_URL } from '../../config.js'
 import {
   navbarClass,
   navContainerClass,
@@ -21,13 +22,15 @@ const Header = () => {
     window.location.href = "/"
   }
 
+    if (isAuthenticated) return null
+
   return (
     <nav className={navbarClass}>
       <div className={navContainerClass}>
 
         {/* Logo */}
         <NavLink to="/" className={navBrandClass}>
-          SocialMediaPlatform
+          Socify
         </NavLink>
 
         {/* Nav Links */}

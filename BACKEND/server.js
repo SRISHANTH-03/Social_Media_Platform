@@ -6,21 +6,26 @@ import { postApp } from "./APIs/postApi.js"
 import { likeApp } from "./APIs/likeApi.js"
 import { notificationApp } from "./APIs/notificationApi.js"
 import { followApp } from "./APIs/followApi.js"
+import { userApp } from "./APIs/userApi.js"
 import cors from 'cors'
 import googleAuthRoute from "./APIs/googleAuth.js"
 
 const app=exp()
 app.use(cors({
-    origin:['http://localhost:5173'],
+    origin:[
+        'https://socify-ten.vercel.app'
+    ],
     credentials:true
 }))
 async function  connectDB(){
     try{
-        await connect("mongodb://localhost:27017/SocialMediaPlatform")
+        //mongodb://localhost:27017/SocialMediaPlatform
+        await connect("mongodb+srv://socialmediaplatformDB:Harshith15@cluster0.nxkzuzz.mongodb.net/?appName=Cluster0")
         console.log("DB connected sucessfully")
         
         // start server
-        app.listen(3000,()=>console.log("server on port 3000..."))
+        const PORT = process.env.PORT || 3000
+        app.listen(PORT,()=>console.log(`server on port ${PORT}...`))
     }catch (err){
         console.log("Error in connection:",err)
     }
@@ -38,6 +43,7 @@ app.use("/posts",postApp)
 app.use("/likes",likeApp)
 app.use("/notification",notificationApp)
 app.use("/user",followApp)
+app.use("/user", userApp)
 app.use("/auth", googleAuthRoute)
 
 // Error handling middleware

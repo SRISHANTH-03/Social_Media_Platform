@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import axios from 'axios'
+import { applyTheme } from '../styles/themes'
+import { API_URL } from '../../config.js'
 
 export const useAuth = create((set) => ({
 
@@ -14,7 +16,7 @@ export const useAuth = create((set) => ({
       set({ loading: true, error: null })
 
       const res = await axios.post(
-        "http://localhost:3000/auth/register",
+        `${API_URL}/auth/register`,
         formData,
         { withCredentials: true }
       )
@@ -37,7 +39,7 @@ export const useAuth = create((set) => ({
       set({ loading: true, error: null })
 
       const res = await axios.post(
-        "http://localhost:3000/auth/login",
+        `${API_URL}/auth/login`,
         userCredObj,
         { withCredentials: true }
       )
@@ -64,7 +66,7 @@ export const useAuth = create((set) => ({
       set({ loading: true, error: null })
 
       const res = await axios.post(
-        "http://localhost:3000/auth/google",
+        `${API_URL}/auth/google`,
         { credential },
         { withCredentials: true }
       )
@@ -94,11 +96,18 @@ export const useAuth = create((set) => ({
       set({ loading: true, error: null })
 
       await axios.get(
-        "http://localhost:3000/auth/logout",
+        `${API_URL}/auth/logout`,
         { withCredentials: true }
       )
 
-      set({ loading: false, isAuthenticated: false, currentUser: null })
+      applyTheme('light')
+      localStorage.setItem('app-theme', 'light')
+
+      set({
+        loading: false,
+        isAuthenticated: false,
+        currentUser: null
+      })
 
     } catch (err) {
       set({
@@ -116,7 +125,7 @@ export const useAuth = create((set) => ({
       set({ loading: true })
 
       const res = await axios.get(
-        "http://localhost:3000/auth/check-auth",
+        `${API_URL}/auth/check-auth`,
         { withCredentials: true }
       )
 
@@ -127,7 +136,11 @@ export const useAuth = create((set) => ({
       })
 
     } catch (err) {
-      set({ currentUser: null, isAuthenticated: false, loading: false })
+      set({
+        currentUser: null,
+        isAuthenticated: false,
+        loading: false
+      })
     }
   },
 

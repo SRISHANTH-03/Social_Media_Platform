@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../store/authStore'
 import { cardClass, bodyText } from '../styles/common'
+import Sidebar from '../components/Sidebar'
+import { API_URL } from '../../config.js'
 
 const HomeIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -64,7 +66,7 @@ const PostCard = ({ post, currentUser, onDelete }) => {
     if (loadingLike) return
     setLoadingLike(true)
     try {
-      const res = await fetch(`http://localhost:3000/likes/${post._id}`, {
+      const res = await fetch(`${API_URL}/likes/${post._id}`, {
         method: 'PUT', credentials: 'include',
       })
       if (res.ok) {
@@ -80,12 +82,15 @@ const PostCard = ({ post, currentUser, onDelete }) => {
     if (loadingFollow) return
     setLoadingFollow(true)
     try {
-      const res = await fetch(`http://localhost:3000/user/${author._id}/follow`, {
+      const endpoint = following ? 'unfollow' : 'follow'
+      const res = await fetch(`${API_URL}/user/${author._id}/${endpoint}`, {
         method: 'PUT', credentials: 'include',
       })
       if (res.ok) {
+        setFollowing(prev => !prev)
+      } else {
         const data = await res.json()
-        setFollowing(data.following)
+        console.error('Follow error:', data.message)
       }
     } catch (err) { console.error(err) }
     finally { setLoadingFollow(false) }
@@ -95,7 +100,7 @@ const PostCard = ({ post, currentUser, onDelete }) => {
     if (!commentText.trim() || loadingComment) return
     setLoadingComment(true)
     try {
-      const res = await fetch(`http://localhost:3000/posts/${post._id}`, {
+      const res = await fetch(`${API_URL}/posts/${post._id}`, {
         method: 'POST', credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ comment: commentText }),
@@ -114,7 +119,7 @@ const PostCard = ({ post, currentUser, onDelete }) => {
   const handleDelete = async () => {
     if (!window.confirm('Delete this post?')) return
     try {
-      const res = await fetch(`http://localhost:3000/posts/${post._id}`, {
+      const res = await fetch(`${API_URL}/posts/${post._id}`, {
         method: 'DELETE', credentials: 'include',
       })
       if (res.ok) onDelete(post._id)
@@ -128,7 +133,7 @@ const PostCard = ({ post, currentUser, onDelete }) => {
   }
 
   return (
-    <div className={`${cardClass} flex gap-6`}>
+    <div className={cardClass} style={{display:'flex', flexDirection: window.innerWidth < 768 ? 'column' : 'row', gap: window.innerWidth < 768 ? 0 : 24}}>
       <div className="flex-1 min-w-0">
 
         {/* Author row */}
@@ -170,14 +175,31 @@ const PostCard = ({ post, currentUser, onDelete }) => {
 
         <p className={`${bodyText} mb-3`}>{post.content}</p>
         {post.postImageUrl && (
-          <img src={post.postImageUrl} alt="post" className="w-full rounded-lg max-h-80 object-cover mb-3" />
-        )}
+       <div style={{width:'100%', borderRadius:12, overflow:'hidden', marginBottom:12, background:'var(--cur-hover)'}}>
+         <img 
+          src={post.postImageUrl} 
+          alt="post" 
+          style={{width:'100%', height:280, objectFit:'cover', display:'block'}}
+        />
+     </div>
+    )}
 
         <div className="flex items-center gap-6 mt-2 text-sm text-gray-500">
           <button onClick={handleLike} disabled={loadingLike}
-            className={`flex items-center gap-1.5 transition hover:text-blue-600 ${liked ? 'text-blue-600 font-semibold' : ''}`}>
-            <LikeIcon filled={liked} /> {likesCount}
-          </button>
+              style={{
+                 display:'flex', alignItems:'center', gap:6,
+                 background:'none', border:'none', cursor:'pointer',
+                 color: liked ? '#0066cc' : 'var(--cur-muted)',
+                 fontWeight: liked ? 600 : 400, fontSize:14,
+                 transition:'color 0.2s'
+             }}>
+                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                fill={liked ? '#0066cc' : 'none'} viewBox="0 0 24 24" stroke={liked ? '#0066cc' : 'currentColor'}>
+               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+              d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905a3.61 3.61 0 01-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
+          </svg>
+      {likesCount}
+      </button>
           <button onClick={() => setShowComments(prev => !prev)}
             className="flex items-center gap-1.5 transition hover:text-blue-600">
             <ChatIcon /> {comments.length}
@@ -186,7 +208,14 @@ const PostCard = ({ post, currentUser, onDelete }) => {
       </div>
 
       {showComments && (
-        <div className="w-64 shrink-0 border-l border-gray-200 pl-4 flex flex-col">
+        <div style={{
+           width: window.innerWidth < 768 ? '100%' : 256,
+           borderLeft: window.innerWidth < 768 ? 'none' : '1px solid var(--cur-border)',
+           borderTop: window.innerWidth < 768 ? '1px solid var(--cur-border)' : 'none',
+          paddingLeft: window.innerWidth < 768 ? 0 : 16,
+          paddingTop: window.innerWidth < 768 ? 12 : 0,
+          display:'flex', flexDirection:'column', flexShrink:0
+          }}>
           <p className="font-semibold text-sm mb-3">Comments</p>
           <div className="flex-1 overflow-y-auto max-h-52 space-y-2 mb-3">
             {comments.length === 0
@@ -233,9 +262,15 @@ const Feed = () => {
 
   useEffect(() => { fetchPosts(1) }, [])
 
+   useEffect(() => {
+    const onFocus = () => fetchPosts(1)
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [])
+
   const fetchPosts = async (pageNum) => {
     try {
-      const res = await fetch(`http://localhost:3000/posts/?page=${pageNum}&limit=10`, { credentials: 'include' })
+      const res = await fetch(`${API_URL}/posts/?page=${pageNum}&limit=10`, { credentials: 'include' })
       if (res.ok) {
         const data    = await res.json()
         const fetched = data.posts || []
@@ -251,32 +286,20 @@ const Feed = () => {
 
   return (
     <div className="flex min-h-screen bg-gray-50">
-
-      {/* LEFT SIDEBAR */}
-      <aside className="w-16 min-h-screen flex flex-col items-center gap-8 py-8 border-r border-gray-200 bg-white shrink-0 sticky top-0 h-screen">
-        <button onClick={() => navigate('/')} className="text-gray-500 hover:text-black transition" title="Home">
-          <HomeIcon />
-        </button>
-        <button onClick={() => navigate('/feed')} className="text-black" title="Feed">
-          <SearchIcon />
-        </button>
-        <button onClick={() => navigate('/create-post')} className="text-gray-500 hover:text-black transition" title="Create Post">
-          <PlusIcon />
-        </button>
-        <button onClick={() => navigate('/user-profile')} className="text-gray-500 hover:text-black transition" title="Profile">
-          <div className="w-7 h-7 rounded-full bg-gray-300 overflow-hidden flex items-center justify-center">
-            {currentUser?.profileImageUrl
-              ? <img src={currentUser.profileImageUrl} alt="me" className="w-full h-full object-cover" />
-              : <span className="text-xs font-bold text-gray-600">{currentUser?.firstname?.[0]}</span>
-            }
-          </div>
-        </button>
-      </aside>
+      <Sidebar />
 
       {/* MAIN */}
-      <main className="flex-1 max-w-2xl mx-auto px-4 py-8">
+      <main style={{
+       marginLeft: window.innerWidth >= 768 ? 80 : 0,
+       flex:1, padding: window.innerWidth < 768 ? '16px 12px' : '16px 32px',
+       maxWidth: '100%'
+      }}> 
+       <div style={{maxWidth:680, margin:'0 auto'}}>
+
+         <div className="flex items-center justify-between mb-6"></div>
+        
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-xl font-bold">New Posts</h1>
+          <h1 style={{fontSize:20, fontWeight:700, color:'var(--cur-text)'}}>New Posts</h1>
           <button onClick={() => navigate('/create-post')}
             className="flex items-center gap-2 bg-black text-white text-sm px-4 py-2 rounded-full hover:bg-gray-800 transition">
             <PlusIcon /> New Post
@@ -307,6 +330,7 @@ const Feed = () => {
             )}
           </div>
         )}
+            </div>
       </main>
     </div>
   )

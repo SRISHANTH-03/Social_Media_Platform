@@ -65,6 +65,10 @@ const UserSchema = new Schema({
             ref: "User"
         }
     ],
+    interests: [{
+     type: String,
+     enum: ['Music', 'Tech', 'Sports', 'Art', 'Gaming', 'Food', 'Travel', 'Fashion', 'Finance', 'Health']
+     }],
     notifications: [{
         type: {
             type: String,

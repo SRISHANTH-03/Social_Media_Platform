@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { API_URL } from '../../config.js'
 
 const BellIcon = ({ hasUnread }) => (
   <div className="relative">
@@ -34,12 +35,14 @@ const Notifications = () => {
   // Fetch on mount
   useEffect(() => {
     fetchNotifications()
+    const interval = setInterval(fetchNotifications, 30000)
+    return () => clearInterval(interval)
   }, [])
 
   const fetchNotifications = async () => {
     setLoading(true)
     try {
-      const res = await fetch('http://localhost:3000/notification', {
+      const res = await fetch(`${API_URL}/notification`, {
         credentials: 'include',
       })
       if (res.ok) {
@@ -55,7 +58,7 @@ const Notifications = () => {
 
   const markAsRead = async (notifId) => {
     try {
-      await fetch(`http://localhost:3000/notification/${notifId}/read`, {
+      await fetch(`${API_URL}/notification/${notifId}/read`, {
         method: 'PUT', credentials: 'include',
       })
       setNotifications(prev =>
@@ -66,7 +69,7 @@ const Notifications = () => {
 
   const clearAll = async () => {
     try {
-      await fetch('http://localhost:3000/notification', {
+      await fetch(`${API_URL}/notification`, {
         method: 'DELETE', credentials: 'include',
       })
       setNotifications([])

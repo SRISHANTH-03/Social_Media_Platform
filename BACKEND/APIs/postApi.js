@@ -27,7 +27,8 @@ postApp.post("/post", verifyToken(), upload.single("image"), async (req, res) =>
       user: req.user.id,
       content,
       postImageUrl: imageUrl,
-    });
+      category: req.body.category || ''
+    })
 
     await newPost.save();
 
@@ -40,6 +41,8 @@ postApp.post("/post", verifyToken(), upload.single("image"), async (req, res) =>
     res.status(500).json({ message: err.message });
   }
 });
+
+
 
 
 // ── Get all posts (public feed, paginated) ────────────────────────────────────
@@ -60,6 +63,27 @@ postApp.get("/", async (req, res) => {
   }
 });
 
+
+// Get posts filtered by interests array
+postApp.get('/by-interests', async (req, res) => {
+  try {
+    const { interests, page = 1, limit = 10 } = req.query
+    const interestArr = interests ? interests.split(',') : []
+    
+    const query = interestArr.length > 0 ? { category: { $in: interestArr } } : {}
+    
+    const posts = await PostModel.find(query)
+      .populate('user', 'username profileImageUrl')
+      .populate('comments.user', 'username profileImageUrl')
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(Number(limit))
+
+    res.status(200).json({ posts })
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+})
 
 // ── Get single post ───────────────────────────────────────────────────────────
 postApp.get("/:postId", verifyToken(), async (req, res) => {
@@ -105,6 +129,8 @@ postApp.delete("/:postId", verifyToken(), async (req, res) => {
 });
 
 
+
+
 // ── Get all posts by a specific user ─────────────────────────────────────────
 postApp.get("/user/:userId", verifyToken(), async (req, res) => {
   try {
@@ -134,7 +160,24 @@ postApp.post("/:postId", verifyToken(), async (req, res) => {
     post.commentsCount = post.comments.length;
     await post.save();
 
+    // Send notification to post owner (not to yourself)
+    if (post.user.toString() !== req.user.id) {
+      const { UserModel } = await import('../model/userModel.js')
+      const commenter = await UserModel.findById(req.user.id).select('username')
+      const postOwner = await UserModel.findById(post.user)
+      if (postOwner) {
+        postOwner.notifications.unshift({
+          type: 'comment',
+          sender: req.user.id,
+          postId: post._id,
+          message: `${commenter.username} commented on your post`
+        })
+        await postOwner.save()
+      }
+    }
+
     res.status(201).json({ message: "Comment added successfully" });
+    
   } catch (error) {
     res.status(500).json({ message: "Internal server error" });
   }
@@ -161,3 +204,4 @@ postApp.delete("/:postId/comment/:commentId", verifyToken(), async (req, res) =>
 
   res.status(200).json({ message: "Comment deleted successfully" });
 });
+

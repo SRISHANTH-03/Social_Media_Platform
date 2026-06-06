@@ -42,17 +42,16 @@ commonApp.post("/login",async(req,res)=>{
             email:email,
             firstName:user.firstname,
             lastName:user.lastname,
-            // profileURL
         },
         "hufhigjfigjiof",
-        {expiresIn:"2h"}
-
+        {expiresIn:"7d"}
     )
 
     res.cookie("token",signtoken,{
         httpOnly:true,
-        sameSite:"lax",
-        secure:false
+        sameSite:"none",
+        secure:true,
+        maxAge: 7 * 24 * 60 * 60 * 1000
     })
     const userObj=user.toObject()
     delete userObj.password
@@ -60,12 +59,25 @@ commonApp.post("/login",async(req,res)=>{
 })
 
 
+////
+// Check auth
+commonApp.get("/check-auth", verifyToken(), async (req, res) => {
+  try {
+    const user = await UserModel.findById(req.user.id).select('-password')
+    if (!user) return res.status(401).json({ message: "Not authenticated" })
+    res.status(200).json({ payload: user })
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+})
+
+
 // User Logout
 commonApp.get("/logout",(req,res)=>{
     res.clearCookie("token",{
         httpOnly:true,
-        sameSite:"lax",
-        secure:false
+        sameSite:"none",
+        secure:true
     })
     res.status(200).json({message:"Logout success"})
 })
