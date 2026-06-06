@@ -161,3 +161,4 @@ cd frontend
 npm install
 npm run dev
 ```
+# Social_Media_Platform
