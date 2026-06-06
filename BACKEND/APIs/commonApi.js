@@ -54,7 +54,9 @@ commonApp.post("/login",async(req,res)=>{
         sameSite:"lax",
         secure:false
     })
-    res.status(200).json({message:"Login success"})
+    const userObj=user.toObject()
+    delete userObj.password
+    res.status(200).json({message:"Login success",payload:userObj})
 })
 
 
@@ -67,25 +69,6 @@ commonApp.get("/logout",(req,res)=>{
     })
     res.status(200).json({message:"Logout success"})
 })
-
-// Get user profile
-commonApp.get("/profile", verifyToken(), async (req, res) => {
-    try {
-        const user = await UserModel.findById(req.user.id).select("-password");
-        if (!user) {
-            return res.status(404).json({ message: "User not found" });
-        }
-
-        // Get user's posts
-        const posts = await PostModel.find({ user: req.user.id })
-            .populate("user", "username profileImageUrl")
-            .sort({ createdAt: -1 });
-
-        res.status(200).json({ user, posts });
-    } catch (err) {
-        res.status(500).json({ message: err.message });
-    }
-});
 
 // User profile soft deletion
 commonApp.patch("/delete",verifyToken(),async(req,res)=>{
